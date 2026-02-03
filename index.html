@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Courier & Cargo Express | World Class Logistics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBlue: '#1e3a8a', // Deep Blue
+                        brandOrange: '#ea580c', // Dark Orange
+                        brandGrey: '#f3f4f6', // Light Grey
+                        brandDark: '#111827',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; overflow-x: hidden; }
+        
+        /* --- RECEIPT STYLING --- */
+        /* Wrapper to allow scrolling on small screens without squeezing the receipt */
+        .receipt-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px;
+            background: #555; /* Dark background behind receipt to make it pop */
+            display: none; /* Hidden by default */
+            justify-content: center;
+        }
+
+        .receipt-paper {
+            background: white;
+            width: 800px; /* Fixed width to prevent squeezing */
+            min-width: 800px;
+            border: 2px solid black;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #000;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .r-row { display: flex; border-bottom: 1px solid black; }
+        .r-col { padding: 6px 8px; border-right: 1px solid black; }
+        .r-col:last-child { border-right: none; }
+        .r-header { font-weight: bold; color: #444; font-size: 10px; margin-bottom: 2px; }
+        .r-val { font-weight: bold; font-size: 12px; color: #000; line-height: 1.2; }
+        .no-border-b { border-bottom: none !important; }
+        
+        /* Print Fixes */
+        @media print {
+            body * { visibility: hidden; }
+            #receipt-wrapper, #receipt-wrapper * { visibility: visible; }
+            .receipt-wrapper { background: white; padding: 0; position: absolute; left: 0; top: 0; }
+            .receipt-paper { box-shadow: none; margin: 0; width: 100%; max-width: 100%; border: 2px solid black; }
+            #print-controls { display: none; }
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+        
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #ea580c;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <nav class="bg-brandBlue text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="https://www.dropbox.com/scl/fi/5hmsjq8yxdyp3ia5u9a4h/Photo-Feb-03-2026-1-53-56-PM.png?rlkey=y3m3vumomoerihm57s1w8zkcv&raw=1" alt="GCCE Logo" class="h-12 bg-white rounded p-1">
+                <div class="leading-tight">
+                    <span class="block font-bold text-lg tracking-wider">GLOBAL COURIER</span>
+                    <span class="block text-xs text-brandOrange font-bold tracking-widest">CARGO EXPRESS</span>
+                </div>
+            </div>
+            <div class="hidden md:flex space-x-8 text-sm font-semibold">
+                <a href="#" class="hover:text-brandOrange transition">TRACKING</a>
+                <a href="#" class="hover:text-brandOrange transition">SERVICES</a>
+                <a href="#" class="hover:text-brandOrange transition">LOCATIONS</a>
+                <a href="#" class="text-brandOrange">SUPPORT</a>
+            </div>
+            <button onclick="showOrderForm()" class="bg-brandOrange hover:bg-orange-600 text-white text-xs font-bold py-2 px-4 rounded transition">
+                NEW SHIPMENT
+            </button>
+        </div>
+    </nav>
+
+    <div id="landing-page">
+        
+        <header class="relative h-[85vh] flex items-center justify-center bg-gray-900 overflow-hidden">
+            <div class="absolute inset-0 opacity-40">
+                <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" class="w-full h-full object-cover" alt="Cargo Plane">
+            </div>
+            
+            <div class="relative z-10 container mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
+                <div class="fade-in" style="animation-delay: 0.2s;">
+                    <div class="inline-block bg-brandOrange text-white text-xs font-bold px-3 py-1 rounded mb-4">
+                        #1 RATED LOGISTICS PARTNER
+                    </div>
+                    <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight mb-6">
+                        Seamless Global <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-brandOrange to-yellow-400">Delivery Solutions.</span>
+                    </h1>
+                    <p class="text-lg text-gray-300 mb-8 max-w-lg">
+                        From urgent documents to heavy freight, we connect the world with speed, precision, and reliability. 
+                    </p>
+                    <div class="flex gap-4">
+                        <button onclick="showOrderForm()" class="bg-brandOrange hover:bg-orange-600 text-white text-lg font-bold py-4 px-8 rounded shadow-lg transform transition hover:-translate-y-1">
+                            Create Consignment
+                        </button>
+                        <button class="border-2 border-white text-white hover:bg-white hover:text-brandBlue font-bold py-4 px-8 rounded transition">
+                            Track Package
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden md:block fade-in relative" style="animation-delay: 0.5s;">
+                   <img src="https://images.unsplash.com/photo-1616432043562-3671ea0e5e84?auto=format&fit=crop&q=80&w=1000" class="rounded-lg shadow-2xl border-4 border-white/10" alt="Logistics Dashboard">
+                   <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded shadow-xl flex items-center gap-3">
+                       <div class="bg-green-100 p-2 rounded-full text-green-600"><i class="fas fa-check-circle fa-2x"></i></div>
+                       <div>
+                           <div class="text-xs text-gray-500">Parcels Delivered</div>
+                           <div class="font-bold text-xl">1.2 Million+</div>
+                       </div>
+                   </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="bg-brandBlue py-10 border-b-4 border-brandOrange">
+            <div class="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
+                <div>
+                    <i class="fas fa-globe-americas text-4xl mb-2 text-brandOrange"></i>
+                    <h3 class="text-3xl font-bold">220+</h3>
+                    <p class="text-sm opacity-80">Countries Served</p>
+                </div>
+                <div>
+                    <i class="fas fa-plane-departure text-4xl mb-2 text-brandOrange"></i>
+                    <h3 class="text-3xl font-bold">24hr</h3>
+                    <p class="text-sm opacity-80">Express Delivery</p>
+                </div>
+                <div>
+                    <i class="fas fa-users text-4xl mb-2 text-brandOrange"></i>
+                    <h3 class="text-3xl font-bold">5M+</h3>
+                    <p class="text-sm opacity-80">Happy Clients</p>
+                </div>
+                <div>
+                    <i class="fas fa-shield-alt text-4xl mb-2 text-brandOrange"></i>
+                    <h3 class="text-3xl font-bold">100%</h3>
+                    <p class="text-sm opacity-80">Secure Handling</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-brandBlue mb-4">Professional Logistics Services</h2>
+                    <p class="text-gray-500 max-w-2xl mx-auto">We offer a comprehensive suite of shipping and cargo services designed to meet the unique needs of your business.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="group bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="Air Freight">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-brandDark mb-2">Air Freight</h3>
+                            <p class="text-gray-500 text-sm mb-4">Fastest delivery for time-sensitive shipments worldwide.</p>
+                            <span class="text-brandOrange font-semibold text-sm group-hover:underline">Learn More <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="group bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="Ocean Cargo">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-brandDark mb-2">Ocean Cargo</h3>
+                            <p class="text-gray-500 text-sm mb-4">Cost-effective solutions for large volume commercial goods.</p>
+                            <span class="text-brandOrange font-semibold text-sm group-hover:underline">Learn More <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="group bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="Warehousing">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-brandDark mb-2">Warehousing</h3>
+                            <p class="text-gray-500 text-sm mb-4">Secure storage and distribution centers across major hubs.</p>
+                            <span class="text-brandOrange font-semibold text-sm group-hover:underline">Learn More <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-brandDark text-gray-400 py-12">
+            <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="text-2xl font-bold text-white">Global Courier Express</span>
+                    <p class="text-sm mt-2">© 2025 All Rights Reserved.</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-white">Terms of Service</a>
+                    <a href="#" class="hover:text-white">Contact Us</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <section id="form-section" class="hidden min-h-screen py-12 px-4 fade-in bg-gray-100">
+        <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden border-t-4 border-brandOrange">
+            <div class="bg-white p-6 border-b flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-brandBlue">Create New Shipment</h2>
+                    <p class="text-gray-500 text-sm">Enter consignment details below.</p>
+                </div>
+                <button onclick="location.reload()" class="text-gray-400 hover:text-red-500"><i class="fas fa-times fa-lg"></i></button>
+            </div>
+            
+            <form id="shippingForm" onsubmit="processOrder(event)" class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Full Name</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" id="fname" placeholder="First Name" required class="w-full border-gray-300 border p-3 rounded bg-gray-50 focus:bg-white focus:border-brandOrange outline-none transition">
+                        <input type="text" id="mname" placeholder="Middle Name" class="w-full border-gray-300 border p-3 rounded bg-gray-50 focus:bg-white focus:border-brandOrange outline-none transition">
+                        <input type="text" id="lname" placeholder="Last Name" required class="w-full border-gray-300 border p-3 rounded bg-gray-50 focus:bg-white focus:border-brandOrange outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Phone Number</label>
+                    <input type="tel" id="phone" required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Email Address</label>
+                    <input type="email" id="email" required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Select Courier</label>
+                    <select id="courier" class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none bg-white">
+                        <option>Global Courier Cargo Express</option>
+                        <option>DHL Express</option>
+                        <option>FedEx Priority</option>
+                        <option>UPS Worldwide</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Role</label>
+                    <select id="role" class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none bg-white">
+                        <option value="Consigner">Consigner (Sender)</option>
+                        <option value="Consignee">Consignee (Receiver)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Origin Country</label>
+                    <input type="text" id="origin" value="United States" required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Destination Country</label>
+                    <input type="text" id="destination" placeholder="e.g. Saudi Arabia" required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Full Address / Location</label>
+                    <input type="text" id="location" required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Items Description</label>
+                    <textarea id="product" rows="2" placeholder="List items here..." required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Quantity</label>
+                    <input type="number" id="quantity" value="1" min="1" required class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none">
+                </div>
+                 <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Shipment Type</label>
+                    <select id="shipmentType" class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none bg-white">
+                        <option>Air Freight</option>
+                        <option>Ocean Freight</option>
+                        <option>Road Transport</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Payment Method</label>
+                    <select id="payment" class="w-full border border-gray-300 p-3 rounded focus:border-brandOrange outline-none bg-white">
+                        <option>BACS (Bank Transfer)</option>
+                        <option>Credit Card</option>
+                        <option>Apple Pay</option>
+                        <option>Crypto (BTC/USDT)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Total Cost</label>
+                    <input type="text" value="$850.00" disabled class="w-full border border-gray-300 bg-gray-100 p-3 rounded font-bold text-green-700">
+                </div>
+
+                <input type="hidden" id="pickupDateStr">
+                <input type="hidden" id="deliveryDateStr">
+
+                <div class="md:col-span-2 mt-4">
+                    <button type="submit" class="w-full bg-brandBlue hover:bg-blue-900 text-white font-bold py-4 rounded shadow-lg transition text-lg flex justify-center items-center gap-2">
+                        <span>Process Order</span> <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section id="loader-section" class="hidden fixed inset-0 z-50 bg-white flex flex-col items-center justify-center">
+        <div class="loader mb-6"></div>
+        <h2 class="text-2xl font-bold text-brandBlue animate-pulse">Generating Waybill...</h2>
+        <p class="text-gray-500 mt-2">Connecting to logistics server</p>
+    </section>
+
+    <div id="receipt-wrapper" class="receipt-wrapper">
+        
+        <div class="receipt-paper">
+            
+            <div class="r-row" style="height: 140px;">
+                <div class="r-col w-1/3 flex items-center justify-center">
+                    <img src="https://www.dropbox.com/scl/fi/5hmsjq8yxdyp3ia5u9a4h/Photo-Feb-03-2026-1-53-56-PM.png?rlkey=y3m3vumomoerihm57s1w8zkcv&raw=1" alt="Logo" style="max-width: 90%; max-height: 100px;">
+                </div>
+                <div class="r-col w-1/3 flex flex-col items-center justify-center text-center">
+                    <svg id="barcode"></svg>
+                    <div class="mt-1 font-bold">Consignee Copy</div>
+                    <div class="text-[10px] text-gray-500">Scan for status</div>
+                </div>
+                <div class="w-1/3 flex flex-col">
+                    <div class="r-row h-1/2">
+                         <div class="r-col w-1/3">
+                             <div class="r-header">Pickup Date</div>
+                             <div class="r-val" id="r-pickup-date"></div>
+                         </div>
+                         <div class="r-col w-1/3">
+                             <div class="r-header">Time</div>
+                             <div class="r-val">08:00 am</div>
+                         </div>
+                         <div class="r-col w-1/3 border-r-0">
+                             <div class="r-header">Delivery Date</div>
+                             <div class="r-val" id="r-delivery-date"></div>
+                         </div>
+                    </div>
+                    <div class="r-row h-1/2 no-border-b">
+                        <div class="r-col w-1/3">
+                            <div class="r-header">Origin</div>
+                            <div class="r-val text-[10px]" id="r-origin"></div>
+                        </div>
+                        <div class="r-col w-1/3">
+                            <div class="r-header">Destination</div>
+                            <div class="r-val text-[10px]" id="r-dest"></div>
+                        </div>
+                        <div class="r-col w-1/3 border-r-0">
+                            <div class="r-header">Courier</div>
+                            <div class="r-val text-[10px]" id="r-courier-name">GLOBAL COURIER</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="r-row">
+                <div class="r-col w-2/3 bg-gray-50"></div>
+                <div class="w-1/3 flex">
+                    <div class="r-col w-1/3">
+                        <div class="r-header">Carrier</div>
+                        <div class="r-val text-[10px]">Global Courier</div>
+                    </div>
+                    <div class="r-col w-1/3">
+                        <div class="r-header">Ref No.</div>
+                        <div class="r-val">90046343446</div>
+                    </div>
+                    <div class="r-col w-1/3 border-r-0">
+                        <div class="r-header">Departure</div>
+                        <div class="r-val">23:00 pm</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="r-row bg-gray-100">
+                <div class="r-col w-1/4">
+                    <span class="font-bold">Shipper:</span>
+                </div>
+                <div class="r-col w-1/4">
+                    <span id="r-shipper-name" class="font-bold uppercase"></span>
+                </div>
+                <div class="r-col w-1/4">
+                    <span class="font-bold">Consignee:</span>
+                </div>
+                <div class="r-col w-1/4 border-r-0 flex justify-between">
+                    <span class="font-bold">Fridaus Tumayini</span>
+                    <span class="text-green-600 font-bold text-[10px] ml-2 border border-green-600 px-1 rounded">OUT FOR DELIVERY</span>
+                </div>
+            </div>
+
+            <div class="r-row" style="height: 180px;">
+                <div class="w-1/2 border-right flex flex-col border-r border-black">
+                    <div class="p-2 border-b border-black h-1/2">
+                        <div class="r-header">Shipper Address / Contact</div>
+                        <div id="r-origin-full" class="font-bold text-sm mb-1"></div>
+                        <div id="r-phone" class="text-gray-600"></div>
+                        <div id="r-email" class="text-gray-600 italic"></div>
+                    </div>
+                    <div class="flex h-1/2">
+                        <div class="w-1/2 r-col border-r border-black">
+                            <div class="r-header">Type of Shipment</div>
+                            <div class="r-val text-lg" id="r-shipment-type"></div>
+                            <div class="mt-4 r-header">Total Freight</div>
+                            <div class="r-val text-xl">$850.00</div>
+                        </div>
+                        <div class="w-1/2 r-col border-r-0">
+                            <div class="r-header">Packages Content</div>
+                            <div class="r-val">PERSONAL LUGGAGE</div>
+                            <div class="mt-4 r-header">Quantity</div>
+                            <div class="r-val text-lg" id="r-qty"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-1/2 flex flex-col">
+                    <div class="p-2 border-b border-black h-1/4">
+                         <div class="r-header">Consignee Address</div>
+                         <div id="r-dest-full" class="font-bold"></div>
+                         <div id="r-consignee-contact" class="text-xs"></div>
+                    </div>
+                    <div class="flex h-3/4">
+                        <div class="w-2/3 r-col">
+                            <div class="r-header">Product Description</div>
+                            <div id="r-product-desc" class="font-bold text-sm mt-1"></div>
+                        </div>
+                        <div class="w-1/3 flex flex-col">
+                            <div class="h-1/2 r-col border-b border-black border-r-0">
+                                <div class="r-header">Comment</div>
+                                <div class="text-[9px] font-bold leading-tight mt-1">
+                                    THANKS FOR CHOOSING GLOBAL COURIER CARGO EXPRESS
+                                </div>
+                            </div>
+                            <div class="h-1/2 r-col border-r-0">
+                                <div class="r-header">Weight</div>
+                                <div class="r-val text-lg">15kg</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="r-row no-border-b bg-gray-50">
+                <div class="r-col w-1/3">
+                    <span class="r-header">Total Charge:</span> <span class="r-val">$850.00</span>
+                </div>
+                <div class="r-col w-1/3">
+                    <span class="r-header">Payment Mode:</span> <span class="r-val" id="r-payment"></span>
+                </div>
+                <div class="r-col w-1/3 border-r-0">
+                    <span class="r-header">Service Mode:</span> <span class="r-val" id="r-mode-footer"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="print-controls" class="hidden fixed bottom-0 left-0 w-full bg-white border-t p-4 flex justify-center gap-4 shadow-lg">
+        <button onclick="window.print()" class="bg-gray-800 hover:bg-black text-white px-8 py-3 rounded font-bold">
+            <i class="fas fa-print mr-2"></i> Print Receipt
+        </button>
+        <button onclick="location.reload()" class="bg-brandOrange hover:bg-orange-700 text-white px-8 py-3 rounded font-bold">
+            New Order
+        </button>
+    </div>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        function showOrderForm() {
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('form-section').style.display = 'block';
+            window.scrollTo(0, 0);
+            
+            // Set Dates
+            const today = new Date();
+            const delivery = new Date();
+            delivery.setDate(today.getDate() + 2);
+            document.getElementById('pickupDateStr').value = today.toISOString().split('T')[0];
+            document.getElementById('deliveryDateStr').value = delivery.toISOString().split('T')[0];
+        }
+
+        // --- ORDER PROCESSING ---
+        function processOrder(e) {
+            e.preventDefault();
+            
+            // UI Switch
+            document.getElementById('form-section').style.display = 'none';
+            document.getElementById('loader-section').style.display = 'flex';
+
+            // Gather Data
+            const data = {
+                name: `${document.getElementById('fname').value} ${document.getElementById('mname').value} ${document.getElementById('lname').value}`,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                origin: document.getElementById('origin').value,
+                dest: document.getElementById('destination').value,
+                location: document.getElementById('location').value,
+                courier: document.getElementById('courier').value,
+                role: document.getElementById('role').value,
+                product: document.getElementById('product').value,
+                qty: document.getElementById('quantity').value,
+                payment: document.getElementById('payment').value,
+                type: document.getElementById('shipmentType').value,
+                pDate: document.getElementById('pickupDateStr').value,
+                dDate: document.getElementById('deliveryDateStr').value
+            };
+
+            // Simulate Server Delay
+            setTimeout(() => {
+                fillReceipt(data);
+                document.getElementById('loader-section').style.display = 'none';
+                document.getElementById('receipt-wrapper').style.display = 'flex';
+                document.getElementById('print-controls').style.display = 'flex';
+            }, 2500);
+        }
+
+        // --- RECEIPT FILLING ---
+        function fillReceipt(d) {
+            // Helper to set text
+            const set = (id, val) => document.getElementById(id).innerText = val;
+
+            set('r-pickup-date', d.pDate);
+            set('r-delivery-date', d.dDate);
+            set('r-origin', d.origin);
+            set('r-dest', d.dest);
+            set('r-courier-name', d.courier.toUpperCase());
+            
+            // Logic for Shipper/Consignee Names
+            const mainName = d.name;
+            const fallbackName = "Arhamy Halvor"; 
+            const fallbackEmail = "yf6699246@gmail.com";
+
+            if(d.role === 'Consigner') {
+                set('r-shipper-name', mainName);
+                set('r-consignee-contact', fallbackEmail);
+            } else {
+                set('r-shipper-name', fallbackName);
+                set('r-consignee-contact', `${mainName} | ${d.email}`);
+            }
+
+            set('r-origin-full', `${d.origin}, ${d.location}`);
+            set('r-dest-full', `${d.dest} International Hub`);
+            set('r-phone', d.phone);
+            set('r-email', d.email);
+            set('r-shipment-type', d.type);
+            set('r-qty', d.qty);
+            set('r-product-desc', d.product);
+            set('r-payment', d.payment);
+            set('r-mode-footer', d.type);
+
+            // Barcode
+            JsBarcode("#barcode", "GCX02483000", {
+                format: "CODE128",
+                lineColor: "#000",
+                width: 2,
+                height: 40,
+                displayValue: true,
+                fontSize: 12
+            });
+        }
+    </script>
+</body>
+</html>
